@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; margin: 0; overflow: hidden; background: #07070b; color: #f5f2ea; }
+body { font-family: Inter, system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+canvas { touch-action: none; }
+.glass { background: rgba(12, 13, 18, .58); border: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%); }
+.glass-strong { background: rgba(12, 13, 18, .82); border: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+.display { font-family: "Saira Condensed", Impact, sans-serif; font-weight: 800; letter-spacing: -.01em; line-height: 1; }
+.tabnum { font-variant-numeric: tabular-nums; }
+.safe-t { padding-top: max(14px, env(safe-area-inset-top)); }
+.safe-b { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+.safe-x { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.btn { @apply min-h-[48px] px-5 rounded-xl font-bold transition active:scale-[.97] disabled:opacity-40 disabled:cursor-not-allowed; }
+.btn-pri { @apply btn bg-bay text-[#17140a] hover:bg-[#ffd95a]; }
+.btn-sec { @apply btn bg-white/10 border border-white/15 hover:bg-white/15; }
+.chip { @apply glass rounded-xl px-3 py-1.5 text-sm font-semibold; }
+.kbd { @apply inline-grid place-items-center min-w-[24px] h-6 px-1.5 rounded-md bg-white/10 border border-white/20 border-b-[3px] text-[12px] font-semibold; }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.08); opacity: 1 } 100% { transform: scale(1) } }
+.pop { animation: pop .35s cubic-bezier(.3,1.4,.5,1) both; }
+@keyframes toast { 0% { opacity: 0; transform: translate(-50%, 8px) } 12% { opacity: 1; transform: translate(-50%, 0) } 80% { opacity: 1 } 100% { opacity: 0 } }
+.toast { animation: toast 1.6s ease both; }
+@media (prefers-reduced-motion: reduce) { .pop, .toast { animation: none } }

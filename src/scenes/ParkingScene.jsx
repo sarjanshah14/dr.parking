@@ -137,8 +137,8 @@ export default function ParkingScene({ index }) {
     // night lights
     const lights = []
     if (L.night) {
-      for (const [x, z] of world.lampPts.slice(0, 8)) { const l = new THREE.PointLight(0xffd29a, 18, 22, 1.6); l.position.set(x, 6.2, z); scene.add(l); lights.push(l) }
-      for (const s of [-1, 1]) { const sp = new THREE.SpotLight(0xfff1d6, 40, 32, .5, .55, 1.4); sp.position.set(s * .6, .8, 2.2); sp.target.position.set(s * .9, 0, 14); car.add(sp, sp.target); lights.push(sp) }
+      for (const [x, z] of world.lampPts.slice(0, 8)) { const l = new THREE.PointLight(0xffd29a, 160, 24, 1.6); l.position.set(x, 6.2, z); scene.add(l); lights.push(l) }
+      for (const s of [-1, 1]) { const sp = new THREE.SpotLight(0xfff1d6, 260, 34, .5, .55, 1.4); sp.position.set(s * .6, .8, 2.2); sp.target.position.set(s * .9, 0, 14); car.add(sp, sp.target); lights.push(sp) }
     }
     // navigation grid for the minimap route
     const ground = level.cols.filter(c => c.base < 1)
