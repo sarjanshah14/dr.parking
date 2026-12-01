@@ -101,8 +101,8 @@ function Countdown() {
 }
 
 function ParkMeter() {
-  const park = useHud(s => s.park), ok = useHud(s => s.parkOk), hint = useHud(s => s.parkHint)
-  if (park < 0) return null
+  const park = useHud(s => s.park), ok = useHud(s => s.parkOk), hint = useHud(s => s.parkHint), mode = useGame(s => s.mode)
+  if (park < 0 || mode !== 'park') return null
   const C = 100.5
   return (<div className="absolute left-1/2 -translate-x-1/2 bottom-[150px] md:bottom-[120px] glass-strong rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-2.5 border-bay/40">
     <svg viewBox="0 0 40 40" className="w-10 h-10 -rotate-90"><circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,.15)" strokeWidth="5" /><circle cx="20" cy="20" r="16" fill="none" stroke={ok ? '#3ddc84' : '#ffcf33'} strokeWidth="5" strokeDasharray={C} strokeDashoffset={C * (1 - park)} strokeLinecap="round" /></svg>

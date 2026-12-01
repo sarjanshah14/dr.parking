@@ -22,6 +22,7 @@ export class Vehicle {
   toggleDir() { if (Math.abs(this.vf) < 1.2) { this.dir = -this.dir; this.manual = true; return true } return false }
 
   step(dt, c, env) {
+    c = { steer: c.steer || 0, gas: c.gas || 0, brake: c.brake || 0, hand: c.hand || 0, nitro: c.nitro || 0, _touch: c._touch }
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n
     for (let i = 0; i < n; i++) this._sub(h, c, env)
     // gear + rpm (cosmetic + audio)
@@ -94,7 +95,7 @@ export class Vehicle {
     if (P && coasting && Math.abs(vf) < 0.05) vf = 0
 
     // steering (speed sensitive)
-    const maxS = (P ? 0.62 : t.steer) / (1 + (P ? 0 : sp / 26))
+    const maxS = (P ? 0.62 : t.steer) / (1 + (P ? 0 : sp / 15))
     const sIn = clamp(c.steer || 0, -1, 1) * maxS
     const rate = (c.steer ? 4.6 : 6.5)
     this.steer += clamp(sIn - this.steer, -rate * dt, rate * dt)
@@ -103,19 +104,22 @@ export class Vehicle {
     const slip = Math.atan2(vl, Math.max(Math.abs(vf), 1.5))
     this.slip = slip
     if (!P) {
-      if (!this.drifting && (c.hand && sp > 9 || Math.abs(slip) > 0.28 && sp > 10)) this.drifting = true
-      if (this.drifting && (Math.abs(slip) < 0.1 || sp < 6)) this.drifting = false
+      const spd = Math.hypot(vf, vl)
+      if (!this.drifting && (c.hand && spd > 9 || Math.abs(slip) > 0.25 && spd > 10)) this.drifting = true
+      if (this.drifting && (Math.abs(slip) < 0.08 || spd < 5)) this.drifting = false
     } else this.drifting = false
     let grip = P ? 30 : t.grip
-    if (this.drifting) grip *= c.hand ? 0.12 : 0.32 + 0.25 * (1 - throttle)
+    if (this.drifting) grip *= c.hand ? 0.2 : 0.2 + 0.35 * (1 - throttle) + (Math.abs(slip) > 1 ? 0.5 : 0)
     else if (c.hand && !P) grip *= 0.2
-    vl *= Math.exp(-grip * dt)
+    const vl0 = vl; vl *= Math.exp(-grip * dt)
+    if (this.drifting) { vf += Math.sign(vf || 1) * Math.abs(vl0 - vl) * 0.3; if (Math.hypot(vf, vl) > top) { const k = top / Math.hypot(vf, vl); vf *= k; vl *= k } }
 
     // yaw
     const rGeo = vf * Math.tan(this.steer) / this.wb
-    let rTarget = rGeo
-    if (this.drifting) rTarget = rGeo * 1.35 + (c.steer || 0) * Math.sign(vf) * 0.9 * (0.4 + throttle) - slip * 0.8
-    if (c.hand && !P && sp > 6) rTarget += (c.steer || 0) * 1.1
+    const latMax = P ? 99 : t.grip * 1.45
+    let rTarget = Math.max(-latMax / Math.max(sp, 1), Math.min(latMax / Math.max(sp, 1), rGeo))
+    if (this.drifting) rTarget = rTarget * 1.3 + (c.steer || 0) * Math.sign(vf || 1) * 0.75 * (0.45 + 0.55 * throttle) - slip * 0.9
+    if (c.hand && !P && sp > 6) rTarget += (c.steer || 0) * 0.5
     this.r += (rTarget - this.r) * Math.min(1, dt * (P ? 30 : this.drifting ? 5 : 12))
     const newH = this.h + this.r * dt
 

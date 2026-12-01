@@ -52,7 +52,7 @@ export const useGame = create(set => ({
 // HUD data pushed from the game loop ~20x/s
 export const useHud = create(() => ({
   speed: 0, rpm: 0, gear: 'N', nitro: 1, steer: 0, strikes: 0, time: 0, timeLeft: 0,
-  lap: 1, laps: 1, pos: 1, total: 1, drift: 0, driftCombo: 1, msg: '', msgKey: 0, park: 0, parkHint: '', countdown: -1, slip: false, dir: 1, objective: ''
+  lap: 1, laps: 1, pos: 1, total: 1, drift: 0, driftCombo: 1, msg: '', msgKey: 0, park: -1, parkHint: '', countdown: -1, slip: false, dir: 1, objective: ''
 }))
 export const hudMsg = msg => useHud.setState(s => ({ msg, msgKey: s.msgKey + 1 }))
 

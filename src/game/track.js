@@ -64,7 +64,7 @@ export function trackMeshes(T, { roadMat, wallMat, stripMat, lineTex, wallH = 1.
     const m = new THREE.Mesh(geo, wallMat); m.castShadow = m.receiveShadow = true; g.add(m)
     if (stripMat) {
       const si = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; side > 0 ? si.push(a, a + 2, a + 1, a + 1, a + 2, a + 3) : si.push(a, a + 1, a + 2, a + 1, a + 3, a + 2) }
-      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); g.add(new THREE.Mesh(sg, stripMat))
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); sg.computeVertexNormals(); g.add(new THREE.Mesh(sg, stripMat))
     }
   }
   return g

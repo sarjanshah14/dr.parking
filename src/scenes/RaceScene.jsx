@@ -78,15 +78,15 @@ function scenery(T, R) {
   lampPts.forEach(([x, z, h, side], i) => { q.setFromEuler(e.set(0, h + (side > 0 ? -PI / 2 : PI / 2), 0)); mm.compose(pv.set(x, 0, z), q, one); poles.setMatrixAt(i, mm); heads.setMatrixAt(i, mm) })
   poles.castShadow = true; g.add(poles, heads)
   // trees for day/dusk tracks
-  if (!night) {
+  if (!night && !location.search.includes('notrees')) {
     const tp = []; for (let s = 0; s < T.len; s += 14) for (const side of [1, -1]) { const p = T.at(s, side * (T.width / 2 + 5 + r() * 25)); if (clear(p.x, p.z, 3)) tp.push([p.x, p.z, .8 + r() * .6]) }
     const crown = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.6, 2), new THREE.MeshStandardMaterial({ color: R.mood === 'dusk' ? 0x3a5a28 : 0x2f6a24, roughness: .85 }), tp.length)
     const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(.14, .2, 3, 7), new THREE.MeshStandardMaterial({ color: 0x4a3627 }), tp.length)
     tp.forEach(([x, z, s], i) => { mm.compose(pv.set(x, 3.6 * s, z), q.identity(), new THREE.Vector3(s, s * 1.2, s)); crown.setMatrixAt(i, mm); mm.compose(pv.set(x, 1.5 * s, z), q, new THREE.Vector3(s, s, s)); trunk.setMatrixAt(i, mm) })
     crown.castShadow = trunk.castShadow = true; g.add(crown, trunk)
   }
-  if (R.id === 'highway') { // distant mountains
-    for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2, m = new THREE.Mesh(new THREE.ConeGeometry(160 + r() * 120, 120 + r() * 120, 7), new THREE.MeshStandardMaterial({ color: 0x5a4a5a, roughness: 1, flatShading: true })); m.position.set(150 + Math.cos(a) * 1500, 40, 1200 + Math.sin(a) * 1700); g.add(m) }
+  if (R.id === 'highway' && !location.search.includes('nomtn')) { // distant mountains
+    for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2, m = new THREE.Mesh(new THREE.ConeGeometry(160 + r() * 120, 120 + r() * 120, 7), new THREE.MeshStandardMaterial({ color: 0x5a4a5a, roughness: 1 })); m.position.set(150 + Math.cos(a) * 1500, 40, 1200 + Math.sin(a) * 1700); g.add(m) }
   }
   if (R.id === 'harbour') { // water + cranes
     const water = new THREE.Mesh(new THREE.PlaneGeometry(2000, 800), new THREE.MeshStandardMaterial({ color: 0x1d4f6b, roughness: .12, metalness: .4 })); water.rotation.x = -PI / 2; water.position.set(0, -.6, -330); g.add(water)
@@ -110,7 +110,7 @@ export default function RaceScene({ index }) {
     const roadMat = new THREE.MeshStandardMaterial({ map: lt, roughness: R.wet ? .35 : .85, metalness: R.wet ? .15 : 0, side: THREE.DoubleSide, transparent: !!R.wet && reflections, opacity: R.wet && reflections ? .78 : 1, polygonOffset: true, polygonOffsetFactor: -1 })
     const wallMat = new THREE.MeshStandardMaterial({ map: tiled(concrete(), 30, 1), color: night ? 0x777a82 : 0xcfcac0, roughness: .8, side: THREE.DoubleSide })
     const stripMat = night ? new THREE.MeshBasicMaterial({ color: new THREE.Color(R.id === 'neon' ? '#ff2bd6' : '#35e0ff').multiplyScalar(3), toneMapped: false, side: THREE.DoubleSide }) : new THREE.MeshStandardMaterial({ color: 0xd8261c, side: THREE.DoubleSide })
-    g.add(trackMeshes(T, { roadMat, wallMat, stripMat }))
+    if (!location.search.includes('notrack')) g.add(trackMeshes(T, { roadMat, wallMat, stripMat }))
     // start/finish
     const sAt = T.at(R.kind === 'sprint' ? T.len - 8 : 0), s0 = T.at(0)
     for (const p of R.kind === 'sprint' ? [s0, sAt] : [s0]) {
@@ -127,7 +127,7 @@ export default function RaceScene({ index }) {
       const p = T.at(s), m = new THREE.Mesh(new THREE.PlaneGeometry(T.width - 1, 1.2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ff2bd6').multiplyScalar(1.8), transparent: true, opacity: .35, toneMapped: false, depthWrite: false }))
       m.rotation.order = 'YXZ'; m.rotation.set(-PI / 2, p.h, 0); m.position.set(p.x, .04, p.z); g.add(m)
     }
-    g.add(scenery(T, R))
+    if (!location.search.includes('noscen')) g.add(scenery(T, R))
     return g
   }, [T, reflections])
 
@@ -145,7 +145,7 @@ export default function RaceScene({ index }) {
     // grid: player in the middle of the pack
     const nAI = R.ai, slots = []; for (let k = 0; k <= nAI; k++) slots.push({ s: (R.kind === 'sprint' ? 30 : T.len) - 12 - Math.floor(k / 2) * 9, off: (k % 2 ? -1 : 1) * T.width * .2 })
     const pSlot = slots[Math.min(nAI, Math.ceil(nAI / 2) + (nAI ? 1 : 0))] || slots[0]
-    const g0 = T.at(T.wrap(pSlot.s), pSlot.off); veh.place(g0.x, g0.z, g0.h); v.current = veh
+    const g0 = T.at(T.wrap(pSlot.s), pSlot.off); veh.place(g0.x, g0.z, g0.h); v.current = veh; window.__yb = { veh, car: player, scene }
     const ais = []
     let si = 0
     for (let k = 0; k < nAI; k++) {
@@ -153,12 +153,12 @@ export default function RaceScene({ index }) {
       const sl = slots[si++], cd = CARS[(k + 1 + index) % CARS.length]
       const o = buildCar({ body: cd.body, paint: AI_COL[k % AI_COL.length], finish: k % 3 === 2 ? 'pearl' : 'metallic', rim: ['ten', 'mesh', 'five', 'dish'][k % 4], rimColor: k % 2 ? '#2a2b2e' : '#c9ccd1', mode: 'ai' }); scene.add(o)
       const skill = R.skill[0] + (R.skill[1] - R.skill[0]) * (k / Math.max(1, nAI - 1)) * (.8 + r() * .4)
-      ais.push({ o, s: T.wrap(sl.s), lap: R.kind === 'sprint' ? 0 : -1, off: sl.off, offT: sl.off, v: 0, top: (32 + cd.stats.speed * 3.6) * skill, aLat: 11 + skill * 4, name: NAMES[k], color: AI_COL[k % AI_COL.length], hw: o.userData.hw, hl: o.userData.hl, done: false, finishT: 0, h: 0 })
+      ais.push({ o, s: T.wrap(sl.s), lap: R.kind === 'sprint' ? 0 : -1, off: sl.off, offT: sl.off, v: 0, top: t.top * skill, aLat: t.grip * 1.45 * (.92 + skill * .12), name: NAMES[k], color: AI_COL[k % AI_COL.length], hw: o.userData.hw, hl: o.userData.hl, done: false, finishT: 0, h: 0 })
     }
     // traffic
     const traffic = []
     const tcols = ['#f4f4f2', '#c3c8ce', '#16181c', '#2a2f6b', '#7d8288', '#8b1e3f', '#0d8f7a']
-    for (let k = 0; k < (R.traffic || 0); k++) {
+    for (let k = 0; k < (location.search.includes('notraffic') ? 0 : R.traffic || 0); k++) {
       const both = R.trafficDir === 'both', dir = both && k % 2 ? -1 : 1
       const laneOffs = R.id === 'highway' ? [-6.9, -2.3, 2.3, 6.9] : dir > 0 ? [2.5, 7] : [-2.5, -7]
       const off = laneOffs[k % laneOffs.length], s = T.wrap(60 + (T.len - 120) * (k + r() * .6) / R.traffic)
@@ -330,7 +330,7 @@ export default function RaceScene({ index }) {
   })
 
   return (<>
-    <Atmosphere mood={R.mood} target={v} />
+    <Atmosphere mood={location.search.includes('moodday') ? 'day' : R.mood} target={v} />
     <primitive object={world} />
     <primitive object={player} />
     <mesh rotation-x={-PI / 2} position={[center[0], -.02, center[1]]} receiveShadow>

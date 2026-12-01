@@ -24,7 +24,7 @@ function buildWorld(L) {
   const grassM = new THREE.MeshStandardMaterial({ map: tiled(grass(), 120, 120), roughness: 1 })
   const gp = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), grassM); gp.rotation.x = -PI / 2; gp.position.y = -.05; gp.receiveShadow = true; g.add(gp)
   for (const a of L.ground) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.d), new THREE.MeshStandardMaterial({ map: tiled(asp, a.w / 9, a.d / 9), bumpMap: tiled(asp, a.w / 9, a.d / 9), bumpScale: .03, color: L.indoor ? 0xb8b4ac : 0xd8d8d8, roughness: .92 }))
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(a.w, a.d), new THREE.MeshStandardMaterial({ map: tiled(asp, a.w / 9, a.d / 9), bumpMap: tiled(asp, a.w / 9, a.d / 9), bumpScale: .03, color: L.indoor ? 0xa8a49c : 0xa9a9a9, roughness: .92 }))
     m.rotation.x = -PI / 2; m.position.set(a.x, 0, a.z); m.receiveShadow = true; g.add(m)
   }
   for (const a of L.pavement || []) { const m = new THREE.Mesh(Bx(a.w, .16, a.d), new THREE.MeshStandardMaterial({ map: tiled(con, a.w / 2, a.d / 2), roughness: .9 })); m.position.set(a.x, .08, a.z); m.receiveShadow = true; g.add(m) }
@@ -124,7 +124,7 @@ export default function ParkingScene({ index }) {
   useEffect(() => {
     const t = tune(carDef, cust.up)
     const veh = new Vehicle(t, { parking: true, halfW: car.userData.hw, halfL: car.userData.hl })
-    veh.place(L.start.x, L.start.z, L.start.h); v.current = veh
+    veh.place(L.start.x, L.start.z, L.start.h); v.current = veh; window.__yb = { veh, car }
     const fx = makeFX(scene)
     const traffic = []
     const r = (k => () => (k = k * 16807 % 2147483647) / 2147483647)(index * 977 + 13)
