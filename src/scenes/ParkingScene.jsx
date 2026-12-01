@@ -124,7 +124,7 @@ export default function ParkingScene({ index }) {
   useEffect(() => {
     const t = tune(carDef, cust.up)
     const veh = new Vehicle(t, { parking: true, halfW: car.userData.hw, halfL: car.userData.hl })
-    veh.place(L.start.x, L.start.z, L.start.h); v.current = veh; window.__yb = { veh, car }
+    veh.place(L.start.x, L.start.z, L.start.h); v.current = veh
     const fx = makeFX(scene)
     const traffic = []
     const r = (k => () => (k = k * 16807 % 2147483647) / 2147483647)(index * 977 + 13)

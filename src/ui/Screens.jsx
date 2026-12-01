@@ -20,21 +20,21 @@ const Back = ({ to = 'menu' }) => <button className="btn-sec !min-h-[44px]" onCl
 export function Menu() {
   const go = useGame(s => s.go), car = carById(useProfile(s => s.selected))
   return (
-    <div className="absolute inset-0 z-20 safe-t safe-b safe-x flex flex-col pointer-events-none">
+    <div className="absolute inset-0 z-20 safe-t safe-b safe-x flex flex-col pointer-events-none overflow-y-auto">
       <div className="flex justify-between items-start pointer-events-auto"><Wallet /><RadioButton wide /></div>
-      <div className="mt-auto mb-[6vh] max-w-[560px] pointer-events-auto">
-        <div className="flex items-center gap-3 mb-3">
+      <div className="mt-auto mb-[4vh] max-w-[560px] pointer-events-auto">
+        <div className="flex items-center gap-3 mb-3 [@media(max-height:520px)]:hidden">
           <span className="w-12 h-12 rounded-md border-4 border-bay grid place-items-center display text-3xl text-bay shadow-[0_0_24px_rgba(255,207,51,.4)]">P</span>
           <span className="text-mute font-semibold text-sm">Street racing × precision parking</span>
         </div>
-        <h1 className="display text-[64px] md:text-[96px] leading-[.9]">YELLOW BAY</h1>
-        <p className="text-mute text-lg mt-3 max-w-[44ch]">Race the neon city for cash and REP, then prove you can put it neatly between the lines. Your garage: <b className="text-ink">{car.name}</b>.</p>
-        <div className="flex flex-wrap gap-3 mt-6">
+        <h1 className="display text-[clamp(44px,min(13vh,12vw),96px)] leading-[.9]">YELLOW BAY</h1>
+        <p className="text-mute text-lg mt-3 max-w-[44ch] [@media(max-height:520px)]:text-sm [@media(max-height:520px)]:mt-1">Race the neon city for cash and REP, then prove you can put it neatly between the lines. Your garage: <b className="text-ink">{car.name}</b>.</p>
+        <div className="flex flex-wrap gap-3 mt-6 [@media(max-height:520px)]:mt-3">
           <button className="btn-pri text-lg px-8" onClick={() => { initAudio(); sfx.click(); go('career') }}>Play career</button>
           <button className="btn-sec text-lg px-8" onClick={() => { initAudio(); sfx.click(); go('garage') }}>Garage</button>
           <button className="btn-sec" onClick={() => { initAudio(); go('settings') }}>Settings</button>
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 mt-6 text-mute text-[13px]">
+        <div className="flex flex-wrap gap-x-5 gap-y-2 mt-6 text-mute text-[13px] [@media(max-height:620px)]:hidden">
           <span><span className="kbd">W</span> <span className="kbd">S</span> drive / brake</span><span><span className="kbd">A</span> <span className="kbd">D</span> steer</span>
           <span><span className="kbd">Space</span> handbrake</span><span><span className="kbd">Shift</span> nitro</span><span><span className="kbd">E</span> gear</span><span><span className="kbd">C</span> camera</span><span><span className="kbd">T</span> radio</span>
         </div>
@@ -146,7 +146,8 @@ export function Pause() {
 export function Results() {
   const g = useGame(), r = g.result || {}
   const ev = r.mode === 'park' ? PARKING[r.index] : RACES[r.index]
-  const hasNext = r.mode === 'park' ? r.index < PARKING.length - 1 : r.index < RACES.length - 1
+  const rep = useProfile(st => st.rep)
+  const hasNext = r.mode === 'park' ? r.index < PARKING.length - 1 : r.index < RACES.length - 1 && rep >= RACES[r.index + 1].minRep
   let title = r.win ? 'Parked.' : 'Scratched.', sub = r.reason || ''
   if (r.mode === 'race') { if (r.score !== undefined) { title = r.tier ? `Tier ${r.tier} drift` : 'Not enough angle'; sub = `Score ${r.score.toLocaleString()}` } else { title = r.pos === 1 ? 'Victory.' : `Finished P${r.pos}`; sub = `of ${r.total}${r.best ? ` · best lap ${r.best.toFixed(2)}s` : ''}` } }
   else if (r.win) { title = r.stars === 3 ? 'Perfect park.' : 'Parked.'; sub = r.stars === 3 ? 'Inside the lines, straight, quick and clean.' : r.time > ev.par ? `Beat ${ev.par}s for another star.` : 'No damage and a straighter line earns the third star.' }

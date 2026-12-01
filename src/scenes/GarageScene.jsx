@@ -31,7 +31,7 @@ export default function GarageScene({ carId, preview, orbit = true }) {
     <spotLight position={[7, 4, -5]} angle={.5} penumbra={1} intensity={160} color="#ff2bd6" />
     <Environment resolution={256} frames={1}>
       <color attach="background" args={['#050508']} />
-      <Lightformer intensity={4} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[10, 4, 1]} />
+      <Lightformer intensity={2.2} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[10, 4, 1]} />
       <Lightformer intensity={2.5} position={[-6, 2, 0]} rotation-y={Math.PI / 2} scale={[10, 1.2, 1]} color="#bfefff" />
       <Lightformer intensity={2.5} position={[6, 2, 0]} rotation-y={-Math.PI / 2} scale={[10, 1.2, 1]} color="#ffd6f6" />
       <Lightformer form="ring" intensity={3} position={[0, 2, -8]} scale={5} color="#ffcf33" />

@@ -188,7 +188,7 @@ export default function HUD() {
       <Toast />
       <ParkMeter />
       {!touch && <div className="absolute left-0 bottom-0 safe-b safe-x flex items-end gap-3"><Gauge />{mode === 'park' && <><Wheel /><Shifter /></>}</div>}
-      {touch && <div className="absolute left-1/2 -translate-x-1/2 bottom-[148px] scale-75 origin-bottom"><Gauge /></div>}
+      {touch && <div className="absolute left-1/2 -translate-x-1/2 bottom-1 scale-[.62] origin-bottom safe-b"><Gauge /></div>}
       {touch && <Touch mode={mode} />}
     </div>
   )

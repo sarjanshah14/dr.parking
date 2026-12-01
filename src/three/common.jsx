@@ -24,7 +24,7 @@ export function Atmosphere({ mood = 'day', target }) {
   })
   const sm = q === 'high' ? 4096 : 2048
   return (<>
-    {!flag('nosky') && <SkyDome m={m} />}
+    <SkyDome m={m} />
     {m.night && <Stars radius={300} depth={60} count={2500} factor={4} fade speed={0.3} />}
     <hemisphereLight args={m.hemi} />
     <directionalLight ref={sun} color={m.sunColor} intensity={m.sunI} castShadow
@@ -65,9 +65,9 @@ export function Effects({ bloom = .6, night = false }) {
   if (typeof location !== 'undefined' && location.search.includes('nofx')) return null
   return (
     <EffectComposer multisampling={q === 'high' ? 4 : 0} disableNormalPass>
-      {!flag('nobloom') ? <Bloom mipmapBlur intensity={night ? bloom * 1.6 : bloom} luminanceThreshold={1} luminanceSmoothing={0.2} radius={0.7} /> : <></>}
-      {!flag('nohue') ? <HueSaturation saturation={night ? .12 : .1} /> : <></>}
-      {!flag('nobc') ? <BrightnessContrast contrast={.06} /> : <></>}
+      <Bloom mipmapBlur intensity={night ? bloom * 1.6 : bloom} luminanceThreshold={1} luminanceSmoothing={0.2} radius={0.7} />
+      <HueSaturation saturation={night ? .12 : .1} />
+      <BrightnessContrast contrast={.06} />
       <Vignette eskil={false} offset={0.25} darkness={0.55} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
     </EffectComposer>
@@ -79,7 +79,7 @@ export function CameraRig({ v, mode = 'chase', speedFov = true, baseFov = 55, in
   const { camera, size } = useThree()
   const st = useRef({ h: 0, pos: new THREE.Vector3(0, 30, 30), look: new THREE.Vector3(), t: 0, init: false })
   useFrame((_, dt) => {
-    const car = v.current; if (!car) return; window.__cam = camera
+    const car = v.current; if (!car) return
     const s = st.current; dt = Math.min(dt, 1 / 20); s.t += dt
     if (!s.init) { s.h = car.h; s.init = true; s.pos.set(car.x - Math.sin(car.h) * 30, 40, car.z - Math.cos(car.h) * 30 + 20); s.look.set(car.x, car.y || 0, car.z) }
     s.h += Math.atan2(Math.sin(car.h - s.h), Math.cos(car.h - s.h)) * Math.min(1, dt * (mode === 'chase' ? 3.5 : 2))
