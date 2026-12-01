@@ -149,7 +149,7 @@ export function Results() {
   const rep = useProfile(st => st.rep)
   const hasNext = r.mode === 'park' ? r.index < PARKING.length - 1 : r.index < RACES.length - 1 && rep >= RACES[r.index + 1].minRep
   let title = r.win ? 'Parked.' : 'Scratched.', sub = r.reason || ''
-  if (r.mode === 'race') { if (r.score !== undefined) { title = r.tier ? `Tier ${r.tier} drift` : 'Not enough angle'; sub = `Score ${r.score.toLocaleString()}` } else { title = r.pos === 1 ? 'Victory.' : `Finished P${r.pos}`; sub = `of ${r.total}${r.best ? ` · best lap ${r.best.toFixed(2)}s` : ''}` } }
+  if (r.mode === 'race') { if (r.score !== undefined) { title = r.tier ? `Tier ${r.tier} drift` : 'Not enough angle'; sub = `Score ${r.score.toLocaleString()}` } else { title = r.pos === 1 ? 'Victory.' : `Finished P${r.pos}`; sub = `Position ${r.pos} of ${r.total}${r.best ? ` · best lap ${r.best.toFixed(2)}s` : ''}` } }
   else if (r.win) { title = r.stars === 3 ? 'Perfect park.' : 'Parked.'; sub = r.stars === 3 ? 'Inside the lines, straight, quick and clean.' : r.time > ev.par ? `Beat ${ev.par}s for another star.` : 'No damage and a straighter line earns the third star.' }
   return (<div className="absolute inset-0 z-30 grid place-items-center p-4 bg-black/40"><div className="glass-strong rounded-3xl p-6 w-full max-w-[480px] pop">
     <div className="text-sm font-bold text-bay">{ev?.name}</div>

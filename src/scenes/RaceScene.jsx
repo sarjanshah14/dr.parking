@@ -145,7 +145,7 @@ export default function RaceScene({ index }) {
     // grid: player in the middle of the pack
     const nAI = R.ai, slots = []; for (let k = 0; k <= nAI; k++) slots.push({ s: (R.kind === 'sprint' ? 30 : T.len) - 12 - Math.floor(k / 2) * 9, off: (k % 2 ? -1 : 1) * T.width * .2 })
     const pSlot = slots[Math.min(nAI, Math.ceil(nAI / 2) + (nAI ? 1 : 0))] || slots[0]
-    const g0 = T.at(T.wrap(pSlot.s), pSlot.off); veh.place(g0.x, g0.z, g0.h); v.current = veh
+    const g0 = T.at(T.wrap(pSlot.s), pSlot.off); veh.place(g0.x, g0.z, g0.h); v.current = veh; if (import.meta.env.VITE_QA) window.__yb = { veh, T, S }
     const ais = []
     let si = 0
     for (let k = 0; k < nAI; k++) {
@@ -319,7 +319,7 @@ export default function RaceScene({ index }) {
       const pr = useProfile.getState(), placePos = 1 + st.ais.filter(a => a.done).length
       let cash = 0, rep = 0, win = true, extra = {}
       if (R.kind === 'drift') {
-        const total = Math.round(dr.bank + dr.pts), tier = R.target.filter(tg => total >= tg).length
+        const total = Math.round(st.drift.bank + st.drift.pts), tier = R.target.filter(tg => total >= tg).length
         cash = tier ? R.prize[tier - 1] : 0; rep = tier ? R.rep[tier - 1] : 5; win = tier > 0; extra = { score: total, tier }
       } else { cash = R.prize[placePos - 1] || 0; rep = R.rep[placePos - 1] || 5; win = placePos <= 3; extra = { pos: placePos, total: st.ais.length + 1, best: st.best < 1e8 ? st.best : null }; pr.setRaceBest(R.id, placePos) }
       cash += Math.round(st.score); pr.earn(cash, rep)
